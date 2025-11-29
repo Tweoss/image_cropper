@@ -1,0 +1,11 @@
+[package]
+name = "image_cropper"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+eframe = "0.33.2"
+egui = "0.33.2"
+egui_extras = { version = "0.33.2", features = ["image", "file"] }
+egui_plot = "0.34.0"
+image = { version = "0.25.9", features = ["jpeg", "png"] }
