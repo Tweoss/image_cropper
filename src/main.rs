@@ -74,14 +74,25 @@ impl<'a> eframe::App for MyApp<'a> {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         egui::SidePanel::left("controls").show(ctx, |ui| {
             ui.heading("controls");
-            if ui.button("Save").clicked() || ctx.input(|i| i.key_pressed(Key::S)) {
-                for i in &self.textures {
-                    self.selected_texture_uri = i.uri().unwrap().to_owned();
-                    if let Some(output) = self.save_current_image() {
-                        let disp = output.display().to_string();
-                        self.message = format!("Saved image to {}", disp);
-                    }
-                }
+            if (ui.button("Save").clicked()
+                || ctx.input(|i| i.key_pressed(Key::S) || i.key_pressed(Key::A)))
+                && let Some(output) = self.save_current_image()
+            {
+                let disp = output.display().to_string();
+                self.message = format!("Saved image to {}", disp);
+            }
+            if (ui.button("Next").clicked()
+                || ctx.input(|i| i.key_pressed(Key::N) || i.key_pressed(Key::A)))
+                && let Some((i, _)) = self
+                    .textures
+                    .iter()
+                    .enumerate()
+                    .find(|(_, image)| image.uri().unwrap() == self.selected_texture_uri)
+            {
+                self.selected_texture_uri = self.textures[(i + 1) % self.textures.len()]
+                    .uri()
+                    .unwrap()
+                    .to_owned()
             }
             egui::ScrollArea::vertical().show(ui, |ui| {
                 ui.label("file");
@@ -136,7 +147,10 @@ impl<'a> eframe::App for MyApp<'a> {
                             );
                             plot_ui.image(image);
                         });
-                    plot_ui.pointer_coordinate_drag_delta()
+                    // plot_ui.pointer_coordinate_drag_delta()
+                    let dp_dv = plot_ui.transform().dpos_dvalue();
+                    let delta = ctx.input(|i| i.pointer.delta());
+                    Vec2::new(delta.x / dp_dv[0] as f32, delta.y / dp_dv[1] as f32)
                 });
             self.bounds.handle_input(ctx, res);
         });

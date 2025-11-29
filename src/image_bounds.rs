@@ -45,18 +45,20 @@ impl Bounds {
             self.dragging_item = None;
         }
 
-        if ctx.input(|i| i.pointer.primary_down()) && self.dragging_item.is_none() {
-            if let Some(id) = plot_response.hovered_plot_item
-                && let Some(name) = DRAGGABLES.iter().find(|n| Id::new(n) == id)
-            {
-                self.dragging_item = Some(*name);
-            } else if ctx.input(|i| i.modifiers.shift) {
-                let d = plot_response.inner.y;
-                self.points = self.points.scale_from_center(f32::exp(d / 10.0));
-            } else {
-                self.points
-                    .set_center(self.points.center() + plot_response.inner);
-            }
+        if ctx.input(|i| !i.pointer.any_down() && i.modifiers.ctrl) {
+            let d = plot_response.inner.y;
+            self.points = self.points.scale_from_center(f32::exp(d / 10.0));
+        } else if ctx.input(|i| !i.pointer.any_down() && i.modifiers.shift) {
+            self.points
+                .set_center(self.points.center() + plot_response.inner);
+        }
+
+        if ctx.input(|i| i.pointer.primary_down())
+            && self.dragging_item.is_none()
+            && let Some(id) = plot_response.hovered_plot_item
+            && let Some(name) = DRAGGABLES.iter().find(|n| Id::new(n) == id)
+        {
+            self.dragging_item = Some(*name);
         }
 
         if let Some(name) = self.dragging_item {
